@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>Receiver App | FRIA DC PATNA</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:system-ui,Roboto,Arial,sans-serif}
+    :root{
+      --main-color:#f43f5e;
+      --bg-dark-base:#0b0b0b;
+      --bg-light-base:#f5f5f5;
+      --text-dark:#ffffff;
+      --text-light:#111111;
+    }
+    body{
+      background:radial-gradient(circle at center,rgba(244,63,94,0.35)0%,var(--bg-dark-base)65%);
+      color:var(--text-dark);
+      display:flex;flex-direction:column;
+      transition:background .4s,color .3s;
+    }
+    body.light{
+      background:radial-gradient(circle at center,rgba(59,130,246,0.25)0%,var(--bg-light-base)70%);
+      color:var(--text-light);
+    }
+    /* HOME SCREEN */
+    #homeScreen{
+      flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;padding:20px;
+    }
+    #homeScreen select,#guestInput{
+      padding:10px;border-radius:8px;border:none;margin-top:10px;
+      font-size:15px;min-width:220px;text-align:center;
+    }
+    #guestInput{display:none}
+    #homeScreen button{
+      margin-top:15px;padding:10px 18px;border:none;border-radius:8px;
+      background:var(--main-color);color:#fff;font-weight:600;cursor:pointer;
+    }
+    #greeting{font-size:24px;margin-bottom:15px;font-weight:700}
+    /* REPORT PAGE */
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 18px;background:rgba(0,0,0,.55);
+      border-bottom:1px solid rgba(255,255,255,.06);
+      transition:background .3s,border-color .3s;
+    }
+    body.light header{background:rgba(255,255,255,.9);border-color:rgba(0,0,0,.06)}
+    .brand{font-size:14px;font-weight:700;color:var(--main-color)}
+    .nav{display:flex;gap:12px;font-size:13px;align-items:center}
+    .nav button{
+      background:none;border:none;color:inherit;cursor:pointer;
+      padding:8px 10px;border-radius:8px;font-weight:600;
+      transition:background .2s;
+    }
+    .nav button:hover{background:rgba(255,255,255,.06)}
+    body.light .nav button:hover{background:rgba(0,0,0,.04)}
+    .clock{
+      font-size:14px;font-weight:700;
+      color:#0ff;text-shadow:0 0 8px #0ff,0 0 16px #0ff;
+      font-family:monospace;
+    }
+    .hero{text-align:center;padding:20px 15px 10px}
+    .hero h1{font-size:26px;font-weight:800;letter-spacing:2px;margin-bottom:6px}
+    .hero p{font-size:13px;letter-spacing:3px;opacity:.9}
+    .iframe-wrap{flex:1;max-width:980px;margin:0 auto;width:100%;border-radius:12px;
+      overflow:hidden;box-shadow:0 10px 28px rgba(2,6,23,.45);background:#fff;display:none}
+    iframe{width:100%;height:100%;border:0;display:block}
+    .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff}
+    .toolbar{display:flex;gap:10px;justify-content:center;margin:18px auto 8px;display:none;flex-wrap:wrap}
+    .btn{padding:9px 16px;border-radius:10px;background:var(--main-color);color:#fff;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+    footer{text-align:center;padding:12px;font-size:13px;font-weight:600;color:var(--main-color)}
+    /* palette popup */
+    .overlay{position:fixed;inset:0;background:rgba(2,6,23,.45);display:none;z-index:1200;align-items:center;justify-content:center}
+    .overlay.active{display:flex}
+    .color-popup{background:var(--bg-light-base);color:#000;padding:14px;border-radius:12px;box-shadow:0 12px 40px rgba(2,6,23,.55);width:min(92%,420px)}
+    body:not(.light) .color-popup{background:#111;color:#fff}
+    .swatches{display:flex;flex-wrap:wrap;gap:10px;padding-top:8px}
+    .color-swatch{width:36px;height:36px;border-radius:8px;cursor:pointer;position:relative;transition:transform .12s}
+    .color-swatch.selected::after{
+      content:"✓";position:absolute;top:4px;left:10px;color:#fff;font-weight:900;
+      text-shadow:0 0 4px #000;
+    }
+  </style>
+</head>
+<body class="dark">
+  
+  <!-- HOME SCREEN -->
+  <div id="homeScreen">
+    <div id="greeting">Welcome</div>
+    <select id="receiverSelect" onchange="toggleGuestInput(this.value)">
+      <option value="">-- Select Your Name --</option>
+      <option>GUEST</option>
+      <option>SUNNY KUMAR</option>
+      <option>SURAJ KUMAR</option>
+      <option>DEV KUMAR</option>
+      <option>INDRAJEET KUMAR</option>
+      <option>SHANKAR KUMAR</option>
+      <option>VIVEK KUMAR</option>
+      <option>MUKESH KUMAR</option>
+      <option>MANTOSH KUMAR</option>
+      <option>SAMEER KUMAR</option>
+      <option>GAUTAM KUMAR</option>
+      <option>SAURAV KUMAR</option>
+    </select>
+    <input type="text" id="guestInput" placeholder="Enter your name">
+    <button onclick="startApp()">Continue</button>
+  </div>
+
+  <!-- REPORT PAGE -->
+  <header style="display:none" id="reportHeader">
+    <div class="brand" id="helloUser">FRIA DC PATNA</div>
+    <div class="nav">
+      <button id="modeBtn">🌓 Mode</button>
+      <button id="themeBtn">🎨 Theme</button>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <div class="hero" id="reportHero" style="display:none">
+    <h1>INBOUND TEAM</h1>
+    <p>RECEIVER TRIP REPORT</p>
+  </div>
+
+  <div class="iframe-wrap" id="iframeWrap">
+    <div class="loading" id="loading">Loading form…</div>
+    <iframe id="gform"
+      src="https://docs.google.com/forms/d/e/1FAIpQLScl4v2cjcz5lVgiUT-HYvBY5o4Rh9IDzD1k3HKpX4zWn300UQ/viewform?embedded=true"
+      onload="document.getElementById('loading').style.display='none'"></iframe>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <button class="btn" onclick="history.back()">⬅ Back</button>
+    <button class="btn" onclick="refreshFrame()">🔄 Refresh</button>
+    <button class="btn" onclick="openInBrowser()">🌐 Open in Browser</button>
+    <button class="btn" id="autoScrollBtn">⬇ Auto Scroll: OFF</button>
+  </div>
+
+  <footer id="reportFooter" style="display:none">Design by Kundan</footer>
+
+  <!-- theme overlay -->
+  <div class="overlay" id="overlay">
+    <div class="color-popup">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Choose Theme</h3>
+        <button id="closePopup" style="background:none;border:none;font-size:20px;color:inherit;cursor:pointer">✕</button>
+      </div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+  </div>
+
+  <script>
+    const greeting=document.getElementById('greeting');
+    function getGreeting(){
+      const hour=new Date().getHours();
+      if(hour<12)return "Good Morning";
+      if(hour<17)return "Good Afternoon";
+      return "Good Evening";
+    }
+    greeting.textContent=getGreeting();
+
+    function toggleGuestInput(val){
+      document.getElementById('guestInput').style.display=(val==="GUEST")?"block":"none";
+    }
+
+    // auto load if name saved
+    const savedName=localStorage.getItem('receiverName');
+    if(savedName){startApp(savedName,true);}
+
+    function startApp(name,auto){
+      const select=document.getElementById('receiverSelect');
+      let userName=name||select.value;
+      if(userName==="GUEST"){
+        const guest=document.getElementById('guestInput').value.trim();
+        if(!guest)return alert("Please enter your name!");
+        userName=guest;
+      }
+      if(!userName)return alert("Please select your name!");
+      localStorage.setItem('receiverName',userName);
+      document.getElementById('helloUser').textContent=`Hello, ${userName}`;
+      document.getElementById('homeScreen').style.display='none';
+      document.getElementById('reportHeader').style.display='flex';
+      document.getElementById('reportHero').style.display='block';
+      document.getElementById('iframeWrap').style.display='block';
+      document.getElementById('toolbar').style.display='flex';
+      document.getElementById('reportFooter').style.display='block';
+    }
+
+    const iframe=document.getElementById('gform');
+    function refreshFrame(){document.getElementById('loading').style.display='flex';iframe.src=iframe.src;}
+    function openInBrowser(){window.open(iframe.src,'_blank');}
+
+    // clock
+    function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false});}
+    setInterval(updateClock,1000);updateClock();
+
+    // mode toggle
+    document.getElementById('modeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
+
+    // colors
+    const colors=["#f43f5e","#3b82f6","#22c55e","#eab308","#8b5cf6","#ec4899","#06b6d4","#f97316","#84cc16","#0ea5e9","#a855f7","#14b8a6","#ef4444","#2563eb","#16a34a","#ca8a04","#7c3aed","#db2777","#0891b2","#c2410c","#65a30d","#0284c7","#9333ea","#0d9488","#b91c1c"];
+    const swatches=document.getElementById('swatches');
+    colors.forEach(c=>{
+      const d=document.createElement('div');
+      d.className='color-swatch';d.style.background=c;
+      d.addEventListener('click',()=>applyTheme(c,d));
+      swatches.appendChild(d);
+    });
+
+    function hexToRgba(hex,a){let h=hex.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;return`rgba(${r},${g},${b},${a})`;}
+    function applyTheme(hex,el){
+      document.documentElement.style.setProperty('--main-color',hex);
+      document.body.style.background=`radial-gradient(circle at center,${hexToRgba(hex,.3)}0%,${document.body.classList.contains('light')?'var(--bg-light-base)':'var(--bg-dark-base)'}65%)`;
+      document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+      if(el)el.classList.add('selected');
+    }
+
+    // overlay open/close
+    const overlay=document.getElementById('overlay');
+    document.getElementById('themeBtn').onclick=()=>overlay.classList.add('active');
+    document.getElementById('closePopup').onclick=()=>overlay.classList.remove('active');
+    overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('active');});
+
+    applyTheme("#f43f5e");
+
+    // AUTO SCROLL FEATURE
+    let scrollInterval=null;
+    const autoScrollBtn=document.getElementById('autoScrollBtn');
+    autoScrollBtn.addEventListener('click',()=>{
+      if(scrollInterval){
+        clearInterval(scrollInterval);
+        scrollInterval=null;
+        autoScrollBtn.textContent="⬇ Auto Scroll: OFF";
+      }else{
+        autoScrollBtn.textContent="⬇ Auto Scroll: ON";
+        scrollInterval=setInterval(()=>{
+          window.scrollBy({top:1,behavior:'smooth'});
+          if((window.innerHeight+window.scrollY)>=document.body.scrollHeight){
+            clearInterval(scrollInterval);
+            scrollInterval=null;
+            autoScrollBtn.textContent="⬇ Auto Scroll: OFF";
+          }
+        },30);
+      }
+    });
+  </script>
+</body>
+</html>
